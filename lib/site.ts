@@ -8,7 +8,7 @@ export const siteConfig = {
     { href: "/cursos", label: "Cursos e materiais" },
     { href: "/portfolio", label: "Portfólio" },
   ],
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5563992697293",
 } as const;
 
 export function getWhatsAppUrl(message?: string): string | null {
