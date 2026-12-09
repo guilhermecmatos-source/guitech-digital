@@ -19,7 +19,7 @@ Abra `http://localhost:3000`. Os comandos `npm run build`, `npm run start` e `np
 
 ## Configuração antes de publicar
 
-- **WhatsApp:** defina `NEXT_PUBLIC_WHATSAPP_NUMBER` como número oficial, com código do país e somente dígitos. Enquanto estiver vazio, o site informa que o canal ainda não foi configurado.
+- **WhatsApp:** o contato configurado é (63) 99269-7293. O link usa `NEXT_PUBLIC_WHATSAPP_NUMBER` no formato internacional, somente dígitos (`5563992697293`); se a variável estiver vazia ou ausente, esse número é usado como padrão.
 - **Origem do site:** configure `SITE_ORIGIN` como a URL pública canônica (por exemplo, `https://www.seudominio.com`). A API normaliza caminho, query e fragmento para comparar apenas a origem; rejeita credenciais e protocolos diferentes de HTTP(S). No runtime Netlify, se `SITE_ORIGIN` estiver vazio ou ausente, a API usa a variável reservada `URL` da própria plataforma; para deploy previews ou domínios alternativos, configure a origem exata em `SITE_ORIGIN`. A API não confia em cabeçalhos de host encaminhados pelo cliente.
 - SEO técnico: o site publica sitemap e canonical URLs para as páginas públicas com a origem configurada; sem configuração, usa o domínio público atual da Netlify.
 - **Pedidos de orçamento:** configure `RESEND_API_KEY`, `ORCAMENTO_EMAIL_DESTINO` e `ORCAMENTO_EMAIL_ORIGEM` no ambiente de produção. A origem precisa estar autorizada/verificada no Resend. Sem essas variáveis, a API responde que o envio não está ativo; nenhum pedido é armazenado em banco próprio.
