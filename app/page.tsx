@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { Service, ServiceCard } from "@/components/service-card";
-import { WhatsAppCta } from "@/components/whatsapp-cta";
+import { siteConfig } from "@/lib/site";
 
 const featuredServices: Service[] = [
   {
@@ -48,23 +48,28 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-content">
-            <p className="eyebrow">Tecnologia que aproxima</p>
+            <p className="eyebrow">{siteConfig.slogan}</p>
             <h1>
-              Seu dia a dia digital, <span>mais simples.</span>
+              Seu próximo projeto <span>começa aqui!</span>
             </h1>
             <p className="hero-copy">
-              Serviços de informática e soluções digitais pensadas para pessoas e empresas.
-              Conte o que você precisa e vamos encontrar o caminho.
+              Precisa de suporte técnico, deseja desenvolver um website ou procura soluções
+              tecnológicas? A GuiTech Digital está pronta para ajudar!
             </p>
             <div className="hero-actions flex flex-wrap items-center gap-3.5">
-              <Link className="button button-primary" href="/orcamento">
+              <Link className="button button-primary" href="/servicos">
+                Conhecer nossos serviços <span aria-hidden="true">→</span>
+              </Link>
+              <Link className="button button-outline" href="/orcamento">
                 Solicitar orçamento <span aria-hidden="true">→</span>
               </Link>
-              <WhatsAppCta className="text-link" />
+              <Link className="button button-outline" href="/cursos">
+                Conhecer nossos cursos <span aria-hidden="true">→</span>
+              </Link>
             </div>
             <p className="hero-note">
               <span className="status-dot" aria-hidden="true" />
-              Atendimento a combinar conforme a necessidade
+              Atendimento remoto e soluções alinhadas à sua necessidade
             </p>
           </div>
           <div className="hero-visual" aria-hidden="true">
@@ -142,6 +147,21 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-muted">
+        <div className="container">
+          <div className="cta-panel">
+            <div>
+              <p className="eyebrow">Painel de Orçamentos</p>
+              <h2>Veja os serviços e valores de referência.</h2>
+              <p>Escolha uma categoria e envie o formulário com o serviço já selecionado.</p>
+            </div>
+            <Link className="button button-primary" href="/servicos#painel-de-orcamentos">
+              Consultar serviços e preços <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BudgetForm } from "@/components/budget-form";
+import { findCommercialService, getServiceCategory } from "@/lib/commercial-catalog";
 
 export const metadata: Metadata = {
   title: "Solicitar orçamento",
@@ -10,7 +11,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BudgetPage() {
+type BudgetPageProps = {
+  searchParams: Promise<{ category?: string | string[]; service?: string | string[] }>;
+};
+
+function firstValue(value?: string | string[]) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function BudgetPage({ searchParams }: BudgetPageProps) {
+  const params = await searchParams;
+  const selectedServiceId = firstValue(params.service) ?? "";
+  const selectedService = findCommercialService(selectedServiceId);
+  const requestedCategory = firstValue(params.category);
+  const selectedCategory =
+    selectedService?.category ??
+    (requestedCategory ? getServiceCategory(requestedCategory) : null);
+
   return (
     <>
       <section className="page-hero">
@@ -39,7 +56,10 @@ export default function BudgetPage() {
             <li>Valores e disponibilidade serão confirmados depois</li>
           </ul>
         </aside>
-        <BudgetForm />
+        <BudgetForm
+          initialCategory={selectedCategory?.id ?? ""}
+          initialService={selectedService?.service.id ?? ""}
+        />
       </section>
     </>
   );

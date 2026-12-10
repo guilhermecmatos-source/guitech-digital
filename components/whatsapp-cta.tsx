@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { getWhatsAppUrl } from "@/lib/site";
+import { getWhatsAppUrl, siteConfig } from "@/lib/site";
 
 type WhatsAppCtaProps = {
   className?: string;
 };
 
 export function WhatsAppCta({ className = "" }: WhatsAppCtaProps) {
-  const href = getWhatsAppUrl("Olá! Gostaria de conversar sobre os serviços da GuiTech Digital.");
+  const href = getWhatsAppUrl(
+    "Olá! Gostaria de conversar sobre os serviços da GuiTech Digital.",
+  );
 
   if (!href) {
     return (
@@ -17,8 +19,8 @@ export function WhatsAppCta({ className = "" }: WhatsAppCtaProps) {
   }
 
   return (
-    <a className={className} href={href} target="_blank" rel="noreferrer">
-      Conversar pelo WhatsApp <span aria-hidden="true">↗</span>
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      WhatsApp {siteConfig.whatsappDisplay} <span aria-hidden="true">↗</span>
     </a>
   );
 }
