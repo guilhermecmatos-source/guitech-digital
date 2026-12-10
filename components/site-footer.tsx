@@ -13,7 +13,15 @@ export function SiteFooter() {
             </span>
             <span className="brand-name">GuiTech Digital</span>
           </Link>
-          <p className="footer-copy">{siteConfig.description}</p>
+          <p className="footer-copy">{siteConfig.slogan}</p>
+          <a
+            className="footer-site-link"
+            href={siteConfig.websiteUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {siteConfig.websiteUrl}
+          </a>
         </div>
         <div className="footer-links">
           <span className="eyebrow">Explore</span>
@@ -27,11 +35,12 @@ export function SiteFooter() {
           <span className="eyebrow">Vamos conversar?</span>
           <Link href="/orcamento">Solicitar orçamento</Link>
           <WhatsAppCta />
+          <Link href="/cursos">Conhecer os cursos</Link>
         </div>
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} GuiTech Digital</span>
-        <span>Informação clara. Tecnologia com propósito.</span>
+        <span>{siteConfig.slogan}</span>
       </div>
     </footer>
   );

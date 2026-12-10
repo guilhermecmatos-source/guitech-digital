@@ -42,8 +42,10 @@ export default function PrivacyPage() {
           <article className="service-detail">
             <h2>Dados e finalidade</h2>
             <p>
-              O formulário solicita nome, contato, tipo de serviço e descrição para receber e
-              responder a pedidos de orçamento. Não inclua senhas ou informações sensíveis.
+              O formulário solicita nome completo, WhatsApp ou telefone, categoria e serviço
+              desejados, preferência opcional de atendimento e descrição da necessidade. O e-mail
+              é opcional. Esses dados são usados para receber e responder a pedidos de orçamento.
+              Não inclua senhas ou informações sensíveis.
             </p>
           </article>
           <article className="service-detail">

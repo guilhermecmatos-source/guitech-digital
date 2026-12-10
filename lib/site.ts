@@ -1,14 +1,17 @@
 export const siteConfig = {
   name: "GuiTech Digital",
+  slogan: "Tecnologia, conhecimento e soluções para você.",
   description:
-    "Serviços de informática, suporte técnico e soluções digitais para pessoas e empresas.",
+    "Suporte técnico, desenvolvimento de sites e cursos digitais. Tecnologia, conhecimento e soluções para você.",
   navigation: [
-    { href: "/servicos", label: "Serviços" },
+    { href: "/servicos#painel-de-orcamentos", label: "Serviços e preços" },
     { href: "/empresas", label: "Para empresas" },
-    { href: "/cursos", label: "Cursos e materiais" },
+    { href: "/cursos", label: "Cursos" },
     { href: "/portfolio", label: "Portfólio" },
   ],
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5563992697293",
+  whatsappDisplay: "(63) 99269-7293",
+  websiteUrl: "https://guitech.netlify.app",
 } as const;
 
 export function getWhatsAppUrl(message?: string): string | null {

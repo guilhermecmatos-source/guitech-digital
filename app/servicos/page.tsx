@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
+import { BudgetPanel } from "@/components/budget-panel";
 
 export const metadata: Metadata = {
   title: "Serviços de informática",
@@ -70,13 +71,22 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
-      <section className="section">
+      <section className="section quote-panel-section" id="painel-de-orcamentos">
         <div className="container">
           <SectionHeading
-            eyebrow="Atendimento sob consulta"
-            title="Cada contexto é diferente."
-            description="O orçamento considera o escopo, o formato de atendimento e os recursos necessários. Nenhum valor é presumido antes dessa avaliação."
+            eyebrow="Escolha o que precisa"
+            title="Painel de Orçamentos"
+            description="Consulte valores de referência, selecione um serviço e envie sua solicitação com os campos já preparados."
           />
+          <BudgetPanel />
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <p className="catalog-note">
+            Os valores publicados são referências comerciais iniciais. O escopo, a disponibilidade
+            e o valor final serão confirmados antes de qualquer contratação.
+          </p>
           <Link className="button button-primary" href="/orcamento">
             Descrever minha necessidade <span aria-hidden="true">→</span>
           </Link>

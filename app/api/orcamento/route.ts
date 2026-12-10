@@ -1,29 +1,38 @@
 import { NextResponse } from "next/server";
 import { getCanonicalSiteOrigin } from "@/lib/site-origin";
+import { findCommercialService } from "@/lib/commercial-catalog";
 
 export const runtime = "nodejs";
 
 const MAX_BODY_BYTES = 10_000;
-const allowedServices = new Set([
+const legacyServices: Record<string, { category: string; name: string }> = {
+  suporte: { category: "Serviço não especificado", name: "Suporte e manutenção" },
+  computadores: {
+    category: "Serviço não especificado",
+    name: "Computadores e dispositivos",
+  },
+  redes: { category: "Serviço não especificado", name: "Redes e conectividade" },
+  empresas: { category: "Serviço não especificado", name: "Soluções para empresas" },
+  outro: { category: "Serviço não especificado", name: "Outro assunto" },
+};
+const allowedModalities = new Set(["", "remoto", "presencial", "indiferente"]);
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const allowedLegacyServices = new Set([
   "suporte",
   "computadores",
   "redes",
   "empresas",
   "outro",
 ]);
-const serviceLabels: Record<string, string> = {
-  suporte: "Suporte e manutenção",
-  computadores: "Computadores e dispositivos",
-  redes: "Redes e conectividade",
-  empresas: "Soluções para empresas",
-  outro: "Outro assunto",
-};
 
 type BudgetRequest = {
   name: string;
   contact: string;
+  email: string;
   service: string;
   description: string;
+  category: string;
+  modality: string;
 };
 
 async function readRequestBody(request: Request): Promise<unknown> {
@@ -60,21 +69,37 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function validateRequest(value: unknown): BudgetRequest | null {
   if (!isRecord(value)) return null;
 
-  const { name, contact, service, description } = value;
+  const { name, contact, email, service, description, category, modality } = value;
   if (
     typeof name !== "string" ||
     typeof contact !== "string" ||
     typeof service !== "string" ||
-    typeof description !== "string"
+    typeof description !== "string" ||
+    (email !== undefined && typeof email !== "string") ||
+    (category !== undefined && typeof category !== "string") ||
+    (modality !== undefined && typeof modality !== "string")
   ) {
     return null;
   }
 
+  const selectedService = findCommercialService(service);
+  const legacyService = allowedLegacyServices.has(service) ? legacyServices[service] : null;
+  if ((!selectedService && !legacyService) || !allowedModalities.has(String(modality ?? ""))) {
+    return null;
+  }
+  if (selectedService && category !== undefined && category !== selectedService.category.id) {
+    return null;
+  }
+  if (legacyService && category !== undefined) return null;
+
   const cleaned = {
     name: name.trim(),
     contact: contact.trim(),
+    email: typeof email === "string" ? email.trim() : "",
     service,
     description: description.trim(),
+    category: selectedService?.category.name ?? legacyService?.category ?? "",
+    modality: String(modality ?? ""),
   };
 
   if (
@@ -82,11 +107,16 @@ function validateRequest(value: unknown): BudgetRequest | null {
     cleaned.name.length > 100 ||
     cleaned.contact.length < 5 ||
     cleaned.contact.length > 160 ||
-    !allowedServices.has(cleaned.service) ||
     cleaned.description.length < 20 ||
     cleaned.description.length > 2000 ||
-    /[\r\n]/.test(cleaned.contact)
+    /[\r\n]/.test(cleaned.contact) ||
+    cleaned.email.length > 160 ||
+    (cleaned.email !== "" && !emailPattern.test(cleaned.email))
   ) {
+    return null;
+  }
+
+  if (cleaned.modality !== "" && cleaned.modality !== "indiferente" && !selectedService) {
     return null;
   }
 
@@ -172,13 +202,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const contactIsEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(budget.contact);
+  const commercialService = findCommercialService(budget.service);
+  const serviceName = commercialService?.service.name ?? legacyServices[budget.service].name;
+  const categoryName = commercialService?.category.name ?? budget.category;
+  const modalityName =
+    budget.modality === "remoto"
+      ? "Remoto"
+      : budget.modality === "presencial"
+        ? "Presencial"
+        : budget.modality === "indiferente"
+          ? "Sem preferência; confirmar disponibilidade"
+          : "Não informada";
   const emailText = [
     "Novo pedido de orçamento - GuiTech Digital",
     "",
     `Nome: ${budget.name}`,
-    `Contato: ${budget.contact}`,
-    `Serviço: ${serviceLabels[budget.service]}`,
+    `WhatsApp ou telefone: ${budget.contact}`,
+    `E-mail: ${budget.email || "Não informado"}`,
+    `Categoria: ${categoryName}`,
+    `Serviço: ${serviceName}`,
+    `Preferência de atendimento: ${modalityName}`,
     "",
     "Descrição:",
     budget.description,
@@ -194,8 +237,12 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: sender,
         to: [destination],
-        ...(contactIsEmail ? { reply_to: budget.contact } : {}),
-        subject: `Pedido de orçamento: ${serviceLabels[budget.service]}`,
+        ...(budget.email
+          ? { reply_to: budget.email }
+          : emailPattern.test(budget.contact)
+            ? { reply_to: budget.contact }
+            : {}),
+        subject: `Pedido de orçamento: ${serviceName}`,
         text: emailText,
       }),
       signal: AbortSignal.timeout(10_000),

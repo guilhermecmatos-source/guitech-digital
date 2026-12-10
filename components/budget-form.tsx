@@ -2,19 +2,18 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-
-const serviceOptions = [
-  { value: "suporte", label: "Suporte e manutenção" },
-  { value: "computadores", label: "Computadores e dispositivos" },
-  { value: "redes", label: "Redes e conectividade" },
-  { value: "empresas", label: "Soluções para empresas" },
-  { value: "outro", label: "Outro assunto" },
-];
+import {
+  findCommercialService,
+  serviceCategories,
+} from "@/lib/commercial-catalog";
 
 type FormState = {
   name: string;
   contact: string;
+  email: string;
+  category: string;
   service: string;
+  modality: string;
   description: string;
   website: string;
 };
@@ -22,16 +21,45 @@ type FormState = {
 const emptyForm: FormState = {
   name: "",
   contact: "",
+  email: "",
+  category: "",
   service: "",
+  modality: "",
   description: "",
   website: "",
 };
 
-export function BudgetForm() {
-  const [form, setForm] = useState(emptyForm);
+type BudgetFormProps = {
+  initialCategory?: string;
+  initialService?: string;
+};
+
+export function BudgetForm({
+  initialCategory = "",
+  initialService = "",
+}: BudgetFormProps) {
+  const initialSelection = findCommercialService(initialService);
+  const [form, setForm] = useState<FormState>({
+    ...emptyForm,
+    category:
+      initialSelection?.category.id ??
+      (serviceCategories.some((category) => category.id === initialCategory)
+        ? initialCategory
+        : ""),
+    service:
+      initialSelection?.category.id === initialCategory || !initialCategory
+        ? initialSelection?.service.id ?? ""
+        : "",
+  });
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error" | "">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedCategory = serviceCategories.find(
+    (category) => category.id === form.category,
+  );
+  const selectedService = selectedCategory?.services.find(
+    (service) => service.id === form.service,
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,50 +98,118 @@ export function BudgetForm() {
     <form className="budget-form" onSubmit={handleSubmit}>
       <div className="form-grid">
         <div className="field">
-          <label htmlFor="name">Seu nome</label>
+          <label htmlFor="name">Nome completo</label>
           <input
             autoComplete="name"
             id="name"
             maxLength={100}
             name="name"
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, name: event.target.value }))
+            }
             placeholder="Como podemos chamar você?"
             required
             value={form.name}
           />
         </div>
         <div className="field">
-          <label htmlFor="contact">E-mail ou telefone</label>
+          <label htmlFor="contact">WhatsApp ou telefone</label>
           <input
-            autoComplete="email"
+            autoComplete="tel"
             id="contact"
             maxLength={160}
             name="contact"
-            onChange={(event) => setForm({ ...form, contact: event.target.value })}
-            placeholder="Como podemos retornar?"
+            onChange={(event) =>
+              setForm((current) => ({ ...current, contact: event.target.value }))
+            }
+            placeholder="(00) 00000-0000"
             required
             value={form.contact}
           />
         </div>
       </div>
       <div className="field">
-        <label htmlFor="service">Tipo de serviço</label>
-        <select
-          id="service"
-          name="service"
-          onChange={(event) => setForm({ ...form, service: event.target.value })}
-          required
-          value={form.service}
-        >
-          <option value="" disabled>
-            Selecione uma opção
-          </option>
-          {serviceOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
+        <label htmlFor="email">E-mail (opcional)</label>
+        <input
+          autoComplete="email"
+          id="email"
+          maxLength={160}
+          name="email"
+          onChange={(event) =>
+            setForm((current) => ({ ...current, email: event.target.value }))
+          }
+          placeholder="voce@exemplo.com"
+          type="email"
+          value={form.email}
+        />
+      </div>
+      <div className="form-grid">
+        <div className="field">
+          <label htmlFor="category">Categoria do serviço</label>
+          <select
+            id="category"
+            name="category"
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                category: event.target.value,
+                service: "",
+              }))
+            }
+            required
+            value={form.category}
+          >
+            <option value="" disabled>
+              Selecione uma categoria
             </option>
-          ))}
+            {serviceCategories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="service">Serviço desejado</label>
+          <select
+            id="service"
+            name="service"
+            onChange={(event) =>
+              setForm((current) => ({ ...current, service: event.target.value }))
+            }
+            required
+            value={form.service}
+          >
+            <option value="" disabled>
+              Selecione um serviço
+            </option>
+            {selectedCategory?.services.map((service) => (
+              <option key={service.id} value={service.id}>
+                {service.name} — {service.price}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor="modality">Preferência de atendimento (opcional)</label>
+        <select
+          id="modality"
+          name="modality"
+          onChange={(event) =>
+            setForm((current) => ({ ...current, modality: event.target.value }))
+          }
+          value={form.modality}
+        >
+          <option value="">Não informar</option>
+          <option value="remoto">Remoto</option>
+          <option value="presencial">Presencial</option>
+          <option value="indiferente">Sem preferência</option>
         </select>
+        <span className="field-hint">
+          A modalidade e a disponibilidade são confirmadas após avaliar o serviço.
+          {selectedService?.modality ? ` ${selectedService.modality} disponível para este serviço.` : ""}
+        </span>
       </div>
       <div className="field">
         <label htmlFor="description">Conte um pouco sobre o que precisa</label>
@@ -122,7 +218,9 @@ export function BudgetForm() {
           maxLength={2000}
           minLength={20}
           name="description"
-          onChange={(event) => setForm({ ...form, description: event.target.value })}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, description: event.target.value }))
+          }
           placeholder="Descreva sua necessidade (de 20 a 2.000 caracteres)."
           required
           rows={5}
@@ -135,7 +233,9 @@ export function BudgetForm() {
           autoComplete="off"
           id="website"
           name="website"
-          onChange={(event) => setForm({ ...form, website: event.target.value })}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, website: event.target.value }))
+          }
           tabIndex={-1}
           value={form.website}
         />
