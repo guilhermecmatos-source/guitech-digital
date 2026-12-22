@@ -1142,6 +1142,76 @@ textarea:focus-visible {
   color: #738198;
 }
 
+
+.site-type-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.site-type-field legend {
+  margin-bottom: 8px;
+  color: #d7dfeb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.site-type-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.site-type-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border: 1px solid rgba(148, 173, 207, 0.2);
+  border-radius: 10px;
+  background: #0b1320;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.site-type-option:hover {
+  border-color: rgba(82, 229, 255, 0.45);
+}
+
+.site-type-option.is-selected {
+  border-color: var(--cyan);
+  background: rgba(82, 229, 255, 0.08);
+}
+
+.site-type-option input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--cyan);
+}
+
+.site-type-option strong {
+  display: block;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.site-type-option small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .site-type-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 .form-privacy {
   margin: -4px 0 0;
   color: #8d9bb0;

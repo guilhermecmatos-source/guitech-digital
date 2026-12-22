@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BudgetForm } from "@/components/budget-form";
-import { findCommercialService, getServiceCategory } from "@/lib/commercial-catalog";
+import { findSiteTypeOption, siteTypeForService } from "@/lib/commercial-catalog";
 
 export const metadata: Metadata = {
   title: "Solicitar orçamento",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 type BudgetPageProps = {
-  searchParams: Promise<{ category?: string | string[]; service?: string | string[] }>;
+  searchParams: Promise<{ tipo?: string | string[]; service?: string | string[] }>;
 };
 
 function firstValue(value?: string | string[]) {
@@ -21,12 +21,10 @@ function firstValue(value?: string | string[]) {
 
 export default async function BudgetPage({ searchParams }: BudgetPageProps) {
   const params = await searchParams;
-  const selectedServiceId = firstValue(params.service) ?? "";
-  const selectedService = findCommercialService(selectedServiceId);
-  const requestedCategory = firstValue(params.category);
-  const selectedCategory =
-    selectedService?.category ??
-    (requestedCategory ? getServiceCategory(requestedCategory) : null);
+  const requestedType = firstValue(params.tipo) ?? "";
+  const legacyService = firstValue(params.service) ?? "";
+  const selectedSiteType =
+    findSiteTypeOption(requestedType)?.id ?? siteTypeForService(legacyService) ?? "";
 
   return (
     <>
@@ -37,8 +35,8 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
             Vamos conversar sobre <span>o seu site?</span>
           </h1>
           <p className="page-hero-copy">
-            Envie alguns detalhes para que a necessidade possa ser avaliada. O escopo e as
-            condições são combinados depois do primeiro contato.
+            Preencha o formulário rapidinho: nome, WhatsApp, o tipo de site e uma
+            descrição com suas palavras. A gente responde com os próximos passos.
           </p>
         </div>
       </section>
@@ -47,19 +45,16 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
           <p className="eyebrow">Próximos passos</p>
           <h2>Um pedido simples para começar.</h2>
           <p>
-            Informe um contato e descreva sua necessidade. Os dados são encaminhados por e-mail
-            para responder à solicitação; o site não os grava em banco próprio.
+            Informe seu WhatsApp e conte o que você precisa. Seus dados são usados só
+            para responder a este pedido; o site não os grava em banco próprio.
           </p>
           <ul className="check-list">
             <li>Explique o contexto com suas palavras</li>
             <li>Não inclua senhas ou dados sensíveis</li>
-            <li>Valores e disponibilidade serão confirmados depois</li>
+            <li>Valor fechado na proposta, sem surpresa</li>
           </ul>
         </aside>
-        <BudgetForm
-          initialCategory={selectedCategory?.id ?? ""}
-          initialService={selectedService?.service.id ?? ""}
-        />
+<BudgetForm initialSiteType={selectedSiteType} />
       </section>
     </>
   );

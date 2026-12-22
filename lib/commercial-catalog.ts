@@ -77,3 +77,53 @@ export function findCommercialService(serviceId: string) {
 export function getServiceCategory(categoryId: string) {
   return serviceCategories.find((category) => category.id === categoryId) ?? null;
 }
+
+export type SiteTypeId = "institucional" | "vendas" | "sistema" | "nao-sei";
+
+export type SiteTypeOption = {
+  id: SiteTypeId;
+  name: string;
+  description: string;
+};
+
+export const siteTypeOptions: SiteTypeOption[] = [
+  {
+    id: "institucional",
+    name: "Site institucional",
+    description: "Apresentar minha empresa, serviços e contato.",
+  },
+  {
+    id: "vendas",
+    name: "Página de vendas ou orçamento",
+    description: "Divulgar uma oferta e receber pedidos pelo WhatsApp.",
+  },
+  {
+    id: "sistema",
+    name: "Sistema com login e dashboard",
+    description: "Área do cliente, painel de controle e banco de dados.",
+  },
+  {
+    id: "nao-sei",
+    name: "Ainda não sei",
+    description: "Quero ajuda para escolher o melhor tipo de site.",
+  },
+];
+
+export function findSiteTypeOption(siteType: string) {
+  return siteTypeOptions.find((option) => option.id === siteType) ?? null;
+}
+
+const serviceSiteTypes: Record<string, SiteTypeId> = {
+  "landing-page": "vendas",
+  "site-institucional": "institucional",
+  "site-empresarial": "institucional",
+  "sistema-web": "sistema",
+  "loja-virtual": "vendas",
+  "atualizacao-sites": "nao-sei",
+  empresas: "institucional",
+  outro: "nao-sei",
+};
+
+export function siteTypeForService(serviceId: string): SiteTypeId | null {
+  return serviceSiteTypes[serviceId] ?? null;
+}

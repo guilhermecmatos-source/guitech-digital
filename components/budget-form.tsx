@@ -1,19 +1,18 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  findCommercialService,
-  serviceCategories,
+  findSiteTypeOption,
+  siteTypeOptions,
+  type SiteTypeId,
 } from "@/lib/commercial-catalog";
 
 type FormState = {
   name: string;
   contact: string;
   email: string;
-  category: string;
-  service: string;
-  modality: string;
+  siteType: SiteTypeId | "";
   description: string;
   website: string;
 };
@@ -22,51 +21,74 @@ const emptyForm: FormState = {
   name: "",
   contact: "",
   email: "",
-  category: "",
-  service: "",
-  modality: "",
+  siteType: "",
   description: "",
   website: "",
 };
 
 type BudgetFormProps = {
-  initialCategory?: string;
-  initialService?: string;
+  initialSiteType?: string;
 };
 
-export function BudgetForm({
-  initialCategory = "",
-  initialService = "",
-}: BudgetFormProps) {
-  const initialSelection = findCommercialService(initialService);
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateForm(form: FormState): { field: string; message: string } | null {
+  if (form.name.trim().length < 2) {
+    return { field: "name", message: "Escreva seu nome para a gente saber como te chamar." };
+  }
+  if (form.contact.replace(/\D/g, "").length < 10) {
+    return {
+      field: "contact",
+      message: "Confira o WhatsApp: coloque o DDD e o número completo, por exemplo (63) 99999-9999.",
+    };
+  }
+  if (form.email.trim() !== "" && !emailPattern.test(form.email.trim())) {
+    return {
+      field: "email",
+      message: "Confira o e-mail digitado ou deixe esse campo em branco.",
+    };
+  }
+  if (!findSiteTypeOption(form.siteType)) {
+    return {
+      field: "site-type-institucional",
+      message: "Escolha que tipo de site você quer. Se não souber, marque a última opção.",
+    };
+  }
+  if (form.description.trim().length < 10) {
+    return {
+      field: "description",
+      message: "Conte um pouquinho do que você precisa, com suas palavras mesmo.",
+    };
+  }
+  return null;
+}
+
+export function BudgetForm({ initialSiteType = "" }: BudgetFormProps) {
   const [form, setForm] = useState<FormState>({
     ...emptyForm,
-    category:
-      initialSelection?.category.id ??
-      (serviceCategories.some((category) => category.id === initialCategory)
-        ? initialCategory
-        : ""),
-    service:
-      initialSelection?.category.id === initialCategory || !initialCategory
-        ? initialSelection?.service.id ?? ""
-        : "",
+    siteType: findSiteTypeOption(initialSiteType)?.id ?? "",
   });
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error" | "">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const selectedCategory = serviceCategories.find(
-    (category) => category.id === form.category,
-  );
-  const selectedService = selectedCategory?.services.find(
-    (service) => service.id === form.service,
-  );
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setMessageType("");
-    setIsSubmitting(true);
 
+    const problem = validateForm(form);
+    if (problem) {
+      setMessage(problem.message);
+      setMessageType("error");
+      formRef.current
+        ?.querySelector<HTMLElement>(`#${problem.field}`)
+        ?.focus();
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       const response = await fetch("/api/orcamento", {
         method: "POST",
@@ -80,7 +102,7 @@ export function BudgetForm({
       }
 
       setForm(emptyForm);
-      setMessage(result.message ?? "Solicitação enviada. Obrigado pelo contato.");
+      setMessage(result.message ?? "Pedido enviado. Obrigado pelo contato.");
       setMessageType("success");
     } catch (error) {
       setMessage(
@@ -95,10 +117,10 @@ export function BudgetForm({
   }
 
   return (
-    <form className="budget-form" onSubmit={handleSubmit}>
+    <form className="budget-form" noValidate onSubmit={handleSubmit} ref={formRef}>
       <div className="form-grid">
         <div className="field">
-          <label htmlFor="name">Nome completo</label>
+          <label htmlFor="name">Seu nome</label>
           <input
             autoComplete="name"
             id="name"
@@ -108,22 +130,22 @@ export function BudgetForm({
               setForm((current) => ({ ...current, name: event.target.value }))
             }
             placeholder="Como podemos chamar você?"
-            required
             value={form.name}
           />
         </div>
         <div className="field">
-          <label htmlFor="contact">WhatsApp ou telefone</label>
+          <label htmlFor="contact">Seu WhatsApp</label>
           <input
             autoComplete="tel"
             id="contact"
-            maxLength={160}
+            inputMode="tel"
+            maxLength={30}
             name="contact"
             onChange={(event) =>
               setForm((current) => ({ ...current, contact: event.target.value }))
             }
-            placeholder="(00) 00000-0000"
-            required
+            placeholder="(63) 99999-9999"
+            type="tel"
             value={form.contact}
           />
         </div>
@@ -143,86 +165,43 @@ export function BudgetForm({
           value={form.email}
         />
       </div>
-      <div className="form-grid">
-        <div className="field">
-          <label htmlFor="category">Categoria do serviço</label>
-          <select
-            id="category"
-            name="category"
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                category: event.target.value,
-                service: "",
-              }))
-            }
-            required
-            value={form.category}
-          >
-            <option value="" disabled>
-              Selecione uma categoria
-            </option>
-            {serviceCategories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+      <fieldset className="field site-type-field">
+        <legend>Que tipo de site você quer?</legend>
+        <div className="site-type-options">
+          {siteTypeOptions.map((option) => (
+            <label
+              className={`site-type-option${form.siteType === option.id ? " is-selected" : ""}`}
+              htmlFor={`site-type-${option.id}`}
+              key={option.id}
+            >
+              <input
+                checked={form.siteType === option.id}
+                id={`site-type-${option.id}`}
+                name="siteType"
+                onChange={() =>
+                  setForm((current) => ({ ...current, siteType: option.id }))
+                }
+                type="radio"
+                value={option.id}
+              />
+              <span>
+                <strong>{option.name}</strong>
+                <small>{option.description}</small>
+              </span>
+            </label>
+          ))}
         </div>
-        <div className="field">
-          <label htmlFor="service">Serviço desejado</label>
-          <select
-            id="service"
-            name="service"
-            onChange={(event) =>
-              setForm((current) => ({ ...current, service: event.target.value }))
-            }
-            required
-            value={form.service}
-          >
-            <option value="" disabled>
-              Selecione um serviço
-            </option>
-            {selectedCategory?.services.map((service) => (
-              <option key={service.id} value={service.id}>
-                {service.name} — {service.price}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      </fieldset>
       <div className="field">
-        <label htmlFor="modality">Preferência de atendimento (opcional)</label>
-        <select
-          id="modality"
-          name="modality"
-          onChange={(event) =>
-            setForm((current) => ({ ...current, modality: event.target.value }))
-          }
-          value={form.modality}
-        >
-          <option value="">Não informar</option>
-          <option value="remoto">Remoto</option>
-          <option value="presencial">Presencial</option>
-          <option value="indiferente">Sem preferência</option>
-        </select>
-        <span className="field-hint">
-          A modalidade e a disponibilidade são confirmadas após avaliar o serviço.
-          {selectedService?.modality ? ` ${selectedService.modality} disponível para este serviço.` : ""}
-        </span>
-      </div>
-      <div className="field">
-        <label htmlFor="description">Conte um pouco sobre o que precisa</label>
+        <label htmlFor="description">Conte um pouco sobre o que você precisa</label>
         <textarea
           id="description"
           maxLength={2000}
-          minLength={20}
           name="description"
           onChange={(event) =>
             setForm((current) => ({ ...current, description: event.target.value }))
           }
-          placeholder="Descreva sua necessidade (de 20 a 2.000 caracteres)."
-          required
+          placeholder="Ex.: tenho uma loja de roupas em Palmas e quero um site para mostrar os produtos e receber pedidos pelo WhatsApp."
           rows={5}
           value={form.description}
         />
@@ -241,8 +220,8 @@ export function BudgetForm({
         />
       </div>
       <p className="form-privacy">
-        Os dados serão encaminhados por e-mail para responder à solicitação; o site não os
-        grava em banco próprio. Consulte o <Link href="/privacidade">aviso de privacidade</Link>.
+        Seus dados são usados só para responder a este pedido; o site não os grava em banco
+        próprio. Consulte o <Link href="/privacidade">aviso de privacidade</Link>.
       </p>
       {message ? (
         <p className={`form-message ${messageType}`} role="status" aria-live="polite">
@@ -250,7 +229,7 @@ export function BudgetForm({
         </p>
       ) : null}
       <button className="button button-primary" disabled={isSubmitting} type="submit">
-        {isSubmitting ? "Enviando..." : "Enviar solicitação"}
+        {isSubmitting ? "Enviando..." : "Pedir orçamento"}
         {!isSubmitting ? <span aria-hidden="true">→</span> : null}
       </button>
     </form>

@@ -1,26 +1,19 @@
 import { NextResponse } from "next/server";
 import { getCanonicalSiteOrigin } from "@/lib/site-origin";
-import { findCommercialService } from "@/lib/commercial-catalog";
+import { findSiteTypeOption, siteTypeForService } from "@/lib/commercial-catalog";
 
 export const runtime = "nodejs";
 
 const MAX_BODY_BYTES = 10_000;
-const legacyServices: Record<string, { category: string; name: string }> = {
-  empresas: { category: "Criação de Sites", name: "Site para empresa" },
-  outro: { category: "Criação de Sites", name: "Outro tipo de site" },
-};
-const allowedModalities = new Set(["", "remoto", "presencial", "indiferente"]);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const allowedLegacyServices = new Set(["empresas", "outro"]);
 
 type BudgetRequest = {
   name: string;
   contact: string;
   email: string;
-  service: string;
+  siteType: string;
+  siteTypeName: string;
   description: string;
-  category: string;
-  modality: string;
 };
 
 async function readRequestBody(request: Request): Promise<unknown> {
@@ -54,58 +47,56 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function validateRequest(value: unknown): BudgetRequest | null {
-  if (!isRecord(value)) return null;
+function validateRequest(value: unknown): BudgetRequest | { error: string } {
+  if (!isRecord(value)) return { error: "Confira os campos e tente novamente." };
 
-  const { name, contact, email, service, description, category, modality } = value;
+  const { name, contact, email, siteType, service, description } = value;
   if (
     typeof name !== "string" ||
     typeof contact !== "string" ||
-    typeof service !== "string" ||
     typeof description !== "string" ||
     (email !== undefined && typeof email !== "string") ||
-    (category !== undefined && typeof category !== "string") ||
-    (modality !== undefined && typeof modality !== "string")
+    (siteType !== undefined && typeof siteType !== "string") ||
+    (service !== undefined && typeof service !== "string")
   ) {
-    return null;
+    return { error: "Confira os campos e tente novamente." };
   }
 
-  const selectedService = findCommercialService(service);
-  const legacyService = allowedLegacyServices.has(service) ? legacyServices[service] : null;
-  if ((!selectedService && !legacyService) || !allowedModalities.has(String(modality ?? ""))) {
-    return null;
+  // Aceita o formato novo (siteType) e links antigos (service).
+  const option =
+    findSiteTypeOption(typeof siteType === "string" ? siteType : "") ??
+    findSiteTypeOption(siteTypeForService(typeof service === "string" ? service : "") ?? "");
+  if (!option) {
+    return { error: "Escolha que tipo de site você quer. Se não souber, marque a última opção." };
   }
-  if (selectedService && category !== undefined && category !== selectedService.category.id) {
-    return null;
-  }
-  if (legacyService && category !== undefined) return null;
 
   const cleaned = {
     name: name.trim(),
     contact: contact.trim(),
     email: typeof email === "string" ? email.trim() : "",
-    service,
+    siteType: option.id,
+    siteTypeName: option.name,
     description: description.trim(),
-    category: selectedService?.category.name ?? legacyService?.category ?? "",
-    modality: String(modality ?? ""),
   };
 
-  if (
-    cleaned.name.length < 2 ||
-    cleaned.name.length > 100 ||
-    cleaned.contact.length < 5 ||
-    cleaned.contact.length > 160 ||
-    cleaned.description.length < 20 ||
-    cleaned.description.length > 2000 ||
-    /[\r\n]/.test(cleaned.contact) ||
-    cleaned.email.length > 160 ||
-    (cleaned.email !== "" && !emailPattern.test(cleaned.email))
-  ) {
-    return null;
+  if (cleaned.name.length < 2 || cleaned.name.length > 100) {
+    return { error: "Escreva seu nome para a gente saber como te chamar." };
   }
-
-  if (cleaned.modality !== "" && cleaned.modality !== "indiferente" && !selectedService) {
-    return null;
+  if (
+    cleaned.contact.replace(/\D/g, "").length < 10 ||
+    cleaned.contact.length > 30 ||
+    /[\r\n]/.test(cleaned.contact)
+  ) {
+    return {
+      error:
+        "Confira o WhatsApp: coloque o DDD e o número completo, por exemplo (63) 99999-9999.",
+    };
+  }
+  if (cleaned.email.length > 160 || (cleaned.email !== "" && !emailPattern.test(cleaned.email))) {
+    return { error: "Confira o e-mail digitado ou deixe esse campo em branco." };
+  }
+  if (cleaned.description.length < 10 || cleaned.description.length > 2000) {
+    return { error: "Conte um pouquinho do que você precisa, com suas palavras mesmo." };
   }
 
   return cleaned;
@@ -158,11 +149,8 @@ export async function POST(request: Request) {
   }
 
   const budget = validateRequest(body);
-  if (!budget) {
-    return NextResponse.json(
-      { message: "Revise os campos e tente novamente." },
-      { status: 400 },
-    );
+  if ("error" in budget) {
+    return NextResponse.json({ message: budget.error }, { status: 400 });
   }
 
   const apiKey = process.env.RESEND_API_KEY?.trim();
@@ -190,28 +178,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const commercialService = findCommercialService(budget.service);
-  const serviceName = commercialService?.service.name ?? legacyServices[budget.service].name;
-  const categoryName = commercialService?.category.name ?? budget.category;
-  const modalityName =
-    budget.modality === "remoto"
-      ? "Remoto"
-      : budget.modality === "presencial"
-        ? "Presencial"
-        : budget.modality === "indiferente"
-          ? "Sem preferência; confirmar disponibilidade"
-          : "Não informada";
   const emailText = [
     "Novo pedido de orçamento - GuiTech Digital",
     "",
     `Nome: ${budget.name}`,
-    `WhatsApp ou telefone: ${budget.contact}`,
+    `WhatsApp: ${budget.contact}`,
     `E-mail: ${budget.email || "Não informado"}`,
-    `Categoria: ${categoryName}`,
-    `Serviço: ${serviceName}`,
-    `Preferência de atendimento: ${modalityName}`,
+    `Tipo de site: ${budget.siteTypeName}`,
     "",
-    "Descrição:",
+    "O que a pessoa precisa:",
     budget.description,
   ].join("\n");
 
@@ -230,7 +205,7 @@ export async function POST(request: Request) {
           : emailPattern.test(budget.contact)
             ? { reply_to: budget.contact }
             : {}),
-        subject: `Pedido de orçamento: ${serviceName}`,
+        subject: `Pedido de orçamento: ${budget.siteTypeName}`,
         text: emailText,
       }),
       signal: AbortSignal.timeout(10_000),
@@ -259,7 +234,7 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(
-    { message: "Solicitação enviada. Obrigado pelo contato." },
+    { message: "Pedido enviado! A GuiTech responde pelo WhatsApp que você informou. Obrigado pelo contato." },
     { status: 200 },
   );
 }
