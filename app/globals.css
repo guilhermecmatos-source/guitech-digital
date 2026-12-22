@@ -1451,3 +1451,16 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* FAQ e notas da home focada em sites */
+.faq-list{display:grid;gap:12px;max-width:820px}
+.faq-item{border:1px solid var(--border);border-radius:13px;background:var(--surface);padding:18px 22px}
+.faq-item summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";float:right;color:var(--cyan);font-weight:700}
+.faq-item[open] summary::after{content:"–"}
+.faq-item p{margin:12px 0 2px;color:var(--muted);font-size:13px;line-height:1.8}
+.cta-actions{display:flex;flex-wrap:wrap;gap:12px}
+.products-note{margin:18px 4px 0;color:var(--muted);font-size:12px}
+.products-note strong{color:var(--blue-bright)}
+@media(max-width:640px){.faq-item{padding:16px}.cta-actions .button{width:100%;justify-content:center}}

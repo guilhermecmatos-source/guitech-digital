@@ -5,7 +5,6 @@ const publicPaths = [
   "/",
   "/servicos",
   "/empresas",
-  "/cursos",
   "/portfolio",
   "/orcamento",
   "/privacidade",

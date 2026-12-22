@@ -11,13 +11,13 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "GuiTech Digital | Tecnologia, conhecimento e soluções",
+    default: "GuiTech Digital | Criação de sites e sistemas web",
     template: "%s | GuiTech Digital",
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   openGraph: {
-    title: "GuiTech Digital | Tecnologia, conhecimento e soluções para você",
+    title: "GuiTech Digital | Criação de sites que trazem cliente",
     description: siteConfig.description,
     locale: "pt_BR",
     type: "website",

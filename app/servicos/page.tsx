@@ -4,45 +4,19 @@ import { SectionHeading } from "@/components/section-heading";
 import { BudgetPanel } from "@/components/budget-panel";
 
 export const metadata: Metadata = {
-  title: "Serviços de informática",
+  title: "Criação de sites e sistemas web",
   description:
-    "Conheça os serviços de suporte técnico, manutenção, computadores, redes e soluções digitais da GuiTech Digital.",
-  alternates: {
-    canonical: "/servicos",
-  },
+    "Site institucional, página de orçamento e vendas, sistema com login e dashboard e loja virtual. Valores de referência e orçamento sem compromisso.",
+  alternates: { canonical: "/servicos" },
 };
 
 const services = [
-  {
-    title: "Suporte técnico",
-    description:
-      "Diagnóstico e orientação para dificuldades com computadores, sistemas e dispositivos, com escopo definido após entender o caso.",
-  },
-  {
-    title: "Manutenção de computadores",
-    description:
-      "Apoio em manutenção preventiva e corretiva, configuração, atualização e organização de equipamentos.",
-  },
-  {
-    title: "Instalação e configuração",
-    description:
-      "Configuração de sistemas, programas e periféricos conforme os requisitos e licenças aplicáveis.",
-  },
-  {
-    title: "Redes e conectividade",
-    description:
-      "Análise e configuração de redes locais e conectividade, considerando o ambiente disponível.",
-  },
-  {
-    title: "Soluções digitais",
-    description:
-      "Apoio para organizar necessidades digitais e avaliar soluções viáveis para o contexto de cada pessoa ou empresa.",
-  },
-  {
-    title: "Orientação e aprendizado",
-    description:
-      "Acompanhamento para entender ferramentas e boas práticas digitais no ritmo e no contexto de quem solicita.",
-  },
+  { title: "Página de orçamento e vendas", description: "Uma página direta para apresentar sua oferta e transformar visita em pedido de orçamento pelo WhatsApp ou formulário." },
+  { title: "Site institucional", description: "Sua empresa apresentada com profissionalismo: serviços, história e canais de contato, funcionando no celular e no computador." },
+  { title: "Site empresarial", description: "Estrutura completa para comunicar e organizar seu negócio na internet, com páginas para cada serviço." },
+  { title: "Sistema com login e dashboard", description: "Área do cliente, painel de controle e banco de dados sob medida para organizar a operação da empresa." },
+  { title: "Loja virtual", description: "Estrutura inicial de comércio online, definida conforme o escopo e os produtos que você vende." },
+  { title: "Atualizações no site", description: "Ajustes e melhorias no site que você já tem, avaliados conforme o estado atual dele." },
 ];
 
 export default function ServicesPage() {
@@ -50,13 +24,11 @@ export default function ServicesPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Serviços</p>
-          <h1>
-            Apoio técnico que <span>faz sentido para você.</span>
-          </h1>
+          <p className="eyebrow">Criação de sites</p>
+          <h1>Site certo para <span>trazer cliente.</span></h1>
           <p className="page-hero-copy">
-            Soluções de informática com escopo e formato definidos a partir de uma conversa sobre
-            a sua necessidade.
+            Só sites e sistemas web, feitos sob medida para o tamanho do seu negócio, com valor
+            fechado antes de começar.
           </p>
         </div>
       </section>
@@ -76,7 +48,7 @@ export default function ServicesPage() {
           <SectionHeading
             eyebrow="Escolha o que precisa"
             title="Painel de Orçamentos"
-            description="Consulte valores de referência, selecione um serviço e envie sua solicitação com os campos já preparados."
+            description="Consulte valores de referência, selecione o tipo de site e envie sua solicitação com os campos já preparados."
           />
           <BudgetPanel />
         </div>
@@ -84,11 +56,11 @@ export default function ServicesPage() {
       <section className="section">
         <div className="container">
           <p className="catalog-note">
-            Os valores publicados são referências comerciais iniciais. O escopo, a disponibilidade
-            e o valor final serão confirmados antes de qualquer contratação.
+            Os valores publicados são referências iniciais. O escopo e o valor final do seu site
+            serão confirmados na proposta, antes de qualquer contratação.
           </p>
           <Link className="button button-primary" href="/orcamento">
-            Descrever minha necessidade <span aria-hidden="true">→</span>
+            Pedir orçamento do meu site <span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>

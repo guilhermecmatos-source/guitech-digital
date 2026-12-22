@@ -6,24 +6,12 @@ export const runtime = "nodejs";
 
 const MAX_BODY_BYTES = 10_000;
 const legacyServices: Record<string, { category: string; name: string }> = {
-  suporte: { category: "Serviço não especificado", name: "Suporte e manutenção" },
-  computadores: {
-    category: "Serviço não especificado",
-    name: "Computadores e dispositivos",
-  },
-  redes: { category: "Serviço não especificado", name: "Redes e conectividade" },
-  empresas: { category: "Serviço não especificado", name: "Soluções para empresas" },
-  outro: { category: "Serviço não especificado", name: "Outro assunto" },
+  empresas: { category: "Criação de Sites", name: "Site para empresa" },
+  outro: { category: "Criação de Sites", name: "Outro tipo de site" },
 };
 const allowedModalities = new Set(["", "remoto", "presencial", "indiferente"]);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const allowedLegacyServices = new Set([
-  "suporte",
-  "computadores",
-  "redes",
-  "empresas",
-  "outro",
-]);
+const allowedLegacyServices = new Set(["empresas", "outro"]);
 
 type BudgetRequest = {
   name: string;

@@ -1,12 +1,12 @@
 export const siteConfig = {
   name: "GuiTech Digital",
-  slogan: "Tecnologia, conhecimento e soluções para você.",
+  slogan: "Criação de sites e sistemas web em Palmas - TO.",
   description:
-    "Suporte técnico, desenvolvimento de sites e cursos digitais. Tecnologia, conhecimento e soluções para você.",
+    "Criação de sites e sistemas web sob medida em Palmas - TO: site institucional, página de orçamento e sistema com login e dashboard. Responsivo, rápido e com orçamento claro.",
   navigation: [
+    { href: "/#sites", label: "Sites" },
+    { href: "/#projetos", label: "Projetos" },
     { href: "/servicos#painel-de-orcamentos", label: "Serviços e preços" },
-    { href: "/empresas", label: "Para empresas" },
-    { href: "/cursos", label: "Cursos" },
     { href: "/portfolio", label: "Portfólio" },
   ],
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5563992697293",

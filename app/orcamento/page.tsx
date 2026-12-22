@@ -5,7 +5,7 @@ import { findCommercialService, getServiceCategory } from "@/lib/commercial-cata
 export const metadata: Metadata = {
   title: "Solicitar orçamento",
   description:
-    "Conte à GuiTech Digital sobre sua necessidade de informática e solicite uma avaliação.",
+    "Conte à GuiTech Digital sobre o site que você quer e receba uma proposta clara, sem compromisso.",
   alternates: {
     canonical: "/orcamento",
   },
@@ -34,7 +34,7 @@ export default async function BudgetPage({ searchParams }: BudgetPageProps) {
         <div className="container">
           <p className="eyebrow">Solicitar orçamento</p>
           <h1>
-            Vamos conversar sobre <span>o que você precisa?</span>
+            Vamos conversar sobre <span>o seu site?</span>
           </h1>
           <p className="page-hero-copy">
             Envie alguns detalhes para que a necessidade possa ser avaliada. O escopo e as

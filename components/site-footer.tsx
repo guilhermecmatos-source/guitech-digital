@@ -25,9 +25,8 @@ export function SiteFooter() {
         </div>
         <div className="footer-links">
           <span className="eyebrow">Explore</span>
-          <Link href="/servicos">Serviços</Link>
-          <Link href="/empresas">Soluções para empresas</Link>
-          <Link href="/cursos">Cursos e materiais</Link>
+          <Link href="/#sites">Sites</Link>
+          <Link href="/empresas">Sites para empresas</Link>
           <Link href="/portfolio">Portfólio</Link>
           <Link href="/privacidade">Aviso de privacidade</Link>
         </div>
@@ -35,7 +34,7 @@ export function SiteFooter() {
           <span className="eyebrow">Vamos conversar?</span>
           <Link href="/orcamento">Solicitar orçamento</Link>
           <WhatsAppCta />
-          <Link href="/cursos">Conhecer os cursos</Link>
+          <Link href="/servicos#painel-de-orcamentos">Serviços e preços</Link>
         </div>
       </div>
       <div className="container footer-bottom">
