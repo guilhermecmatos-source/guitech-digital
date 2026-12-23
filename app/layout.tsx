@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { VisitCounter } from "@/components/visit-counter";
 import { siteConfig } from "@/lib/site";
 import { getPublicSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <main id="conteudo">{children}</main>
         <SiteFooter />
+        <VisitCounter />
       </body>
     </html>
   );
